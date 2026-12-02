@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/navigation/mambo_bottom_navbar.dart';
 import '../../data/models/transaction_record.dart';
 import 'bloc/detail_bloc.dart';
 import 'bloc/detail_event.dart';
@@ -24,6 +25,12 @@ class DetailPage extends StatelessWidget {
 class _DetailView extends StatelessWidget {
   const _DetailView();
 
+  void _backToHome(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -35,59 +42,64 @@ class _DetailView extends StatelessWidget {
         isDark ? AppColors.brownDarkBase : AppColors.brownPrimary;
     final iconBoxBg = isDark ? AppColors.creamSurface : AppColors.brownPrimary;
     final iconColor = isDark ? AppColors.brownPrimary : Colors.white;
+    final navBarBg = isDark ? const Color(0xFF26170D) : AppColors.brownDarkBase;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: headerBg,
         statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor:
-            isDark ? AppColors.darkBackground : AppColors.lightBackground,
-        systemNavigationBarIconBrightness:
-            isDark ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: navBarBg,
+        systemNavigationBarIconBrightness: Brightness.light,
       ),
-      child: Scaffold(
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: Container(
-            color: headerBg,
-            child: SafeArea(
-              bottom: false,
-              child: SizedBox(
-                height: 56,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        icon: Transform.scale(
-                          scaleX: -1,
-                          child: const Icon(
-                            Icons.play_arrow,
-                            color: Colors.white,
-                            size: 20,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragEnd: (details) {
+          // Swipe dari kiri ke kanan layar -> kembali ke Homepage
+          if ((details.primaryVelocity ?? 0) > 400) {
+            _backToHome(context);
+          }
+        },
+        child: Scaffold(
+          appBar: PreferredSize(
+            preferredSize: const Size.fromHeight(56),
+            child: Container(
+              color: headerBg,
+              child: SafeArea(
+                bottom: false,
+                child: SizedBox(
+                  height: 56,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          onPressed: () => _backToHome(context),
+                          icon: Transform.scale(
+                            scaleX: -1,
+                            child: const Icon(
+                              Icons.play_arrow,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const Text(
-                      'Detail',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                      const Text(
+                        'Detail',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        body: SafeArea(
-          top: false,
-          child: BlocBuilder<DetailBloc, DetailState>(
+          body: BlocBuilder<DetailBloc, DetailState>(
             builder: (context, state) {
               if (state.isLoading) {
                 return const Center(child: CircularProgressIndicator());
@@ -193,6 +205,25 @@ class _DetailView extends StatelessWidget {
                   ),
                 ),
               );
+            },
+          ),
+          bottomNavigationBar: MamboBottomNavbar(
+            currentIndex: 2,
+            onTap: (index) {
+              if (index == 1) {
+                _backToHome(context);
+              } else if (index == 0) {
+                ScaffoldMessenger.of(context)
+                  ..hideCurrentSnackBar()
+                  ..showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'Halaman Rekap akan dibuat pada tahap berikutnya.',
+                      ),
+                      duration: Duration(seconds: 2),
+                    ),
+                  );
+              }
             },
           ),
         ),

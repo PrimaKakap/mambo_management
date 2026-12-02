@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/app_colors.dart';
+import '../navigation/mambo_bottom_navbar.dart';
 import 'mambo_character.dart';
 import 'speaker_indicator.dart';
 
@@ -12,6 +13,7 @@ class MamboStage extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final VoidCallback onToggleAudio;
   final VoidCallback onToggleSfxMute;
+  final ValueChanged<int> onNavTap;
 
   const MamboStage({
     super.key,
@@ -21,6 +23,7 @@ class MamboStage extends StatelessWidget {
     required this.onToggleTheme,
     required this.onToggleAudio,
     required this.onToggleSfxMute,
+    required this.onNavTap,
   });
 
   @override
@@ -28,7 +31,6 @@ class MamboStage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    // Penyesuaian warna konsisten untuk Light Mode & Dark Mode
     final archColor = isDark ? AppColors.darkArch : AppColors.lightArch;
     final bottomStripColor =
         isDark ? const Color(0xFF26170D) : AppColors.brownDarkBase;
@@ -47,14 +49,14 @@ class MamboStage extends StatelessWidget {
           final stageW = constraints.maxWidth;
           final stageH = constraints.maxHeight;
 
-          // Tinggi strip dasar ditambah bottomInset agar proporsi tetap sama di semua tipe navigasi HP
-          final baseBarH = ((stageH - bottomInset) * 0.14).clamp(46.0, 66.0);
-          final bottomBarH = baseBarH + bottomInset;
+          // Tinggi area navbar (68px + safe area bawah HP)
+          final bottomBarH = 68.0 + bottomInset;
+          final availableStageH = (stageH - bottomBarH).clamp(180.0, 600.0);
 
           final visualTableH = stageW * 0.26;
           final archW = (stageW * 0.78).clamp(240.0, 340.0);
-          final archH = ((stageH - bottomInset) * 0.56).clamp(175.0, 260.0);
-          final mamboSize = ((stageH - bottomInset) * 0.62).clamp(195.0, 280.0);
+          final archH = (availableStageH * 0.64).clamp(170.0, 255.0);
+          final mamboSize = (availableStageH * 0.72).clamp(190.0, 275.0);
           final speakerSize = (stageW * 0.27).clamp(88.0, 118.0);
           final btnSize = (stageW * 0.135).clamp(46.0, 56.0);
 
@@ -77,7 +79,7 @@ class MamboStage extends StatelessWidget {
                 ),
               ),
 
-              // 2. Strip Dasar Cokelat Tua (menutup penuh hingga tepi paling bawah layar)
+              // 2. Strip Dasar Cokelat Tua
               Positioned(
                 left: 0,
                 right: 0,
@@ -154,6 +156,17 @@ class MamboStage extends StatelessWidget {
                       onTap: onToggleTheme,
                     ),
                   ],
+                ),
+              ),
+
+              // 7. Navigation Bar Bawah (Home aktif: index 1)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: MamboBottomNavbar(
+                  currentIndex: 1,
+                  onTap: onNavTap,
                 ),
               ),
             ],

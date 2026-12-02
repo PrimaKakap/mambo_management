@@ -29,8 +29,35 @@ class _HomepageState extends State<Homepage> {
   void _openDetailPage() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const DetailPage()),
+      PageRouteBuilder(
+        pageBuilder: (_, _, _) => const DetailPage(),
+        transitionsBuilder: (_, animation, _, child) {
+          final slide = Tween<Offset>(
+            begin: const Offset(1.0, 0.0),
+            end: Offset.zero,
+          ).animate(
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+          );
+          return SlideTransition(position: slide, child: child);
+        },
+        transitionDuration: const Duration(milliseconds: 260),
+      ),
     );
+  }
+
+  void _handleBottomNavTap(int index) {
+    if (index == 0) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Halaman Rekap akan dibuat pada tahap berikutnya.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+    } else if (index == 2) {
+      _openDetailPage();
+    }
   }
 
   void _openCategorySheet(TransactionType type) {
@@ -54,7 +81,6 @@ class _HomepageState extends State<Homepage> {
                 ),
               );
 
-          // Langsung arahkan ke halaman Detail setelah menyimpan pencatatan
           _openDetailPage();
         }
       },
@@ -80,12 +106,10 @@ class _HomepageState extends State<Homepage> {
           _dragStartPosition = null;
           if (startPos == null) return;
 
-          // Deteksi swipe up dari area bawah layar ke atas
           final startedInBottomHalf = startPos.dy > screenHeight * 0.55;
           final isSwipeUp = (details.primaryVelocity ?? 0) < -350;
 
           if (startedInBottomHalf && isSwipeUp) {
-            // Sisi kiri layar -> Pemasukan, sisi kanan layar -> Pengeluaran
             final isLeftSide = startPos.dx < (screenWidth / 2);
             _openCategorySheet(
               isLeftSide ? TransactionType.income : TransactionType.expense,
@@ -99,7 +123,7 @@ class _HomepageState extends State<Homepage> {
           }
         },
         child: SafeArea(
-          bottom: false, // Menghilangkan celah putih di atas navbar Android
+          bottom: false,
           child: BlocBuilder<HomepageBloc, HomepageState>(
             builder: (context, state) {
               return Column(
@@ -163,6 +187,7 @@ class _HomepageState extends State<Homepage> {
                           context.read<AudioProvider>().toggleBgm(),
                       onToggleTheme: () =>
                           context.read<ThemeProvider>().toggleTheme(),
+                      onNavTap: _handleBottomNavTap,
                     ),
                   ),
                 ],

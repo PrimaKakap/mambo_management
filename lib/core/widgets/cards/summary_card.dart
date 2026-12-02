@@ -102,9 +102,9 @@ class SummaryCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 11),
             child: Row(
               children: [
-                _buildTabLabel('Rencana', tabText, onTap: onTapRencana),
-                Container(width: 1.2, height: 18, color: tabText),
                 _buildTabLabel('Rekap', tabText, onTap: onTapRekap),
+                Container(width: 1.2, height: 18, color: tabText),
+                _buildTabLabel('Rencana', tabText, onTap: onTapRencana),
                 Container(width: 1.2, height: 18, color: tabText),
                 _buildTabLabel('Detail', tabText, onTap: onTapDetail),
               ],
