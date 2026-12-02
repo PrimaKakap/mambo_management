@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
-import 'pages/bloc/homepage_bloc.dart';
-import 'pages/bloc/homepage_event.dart';
-import 'pages/homepage.dart';
+import 'pages/homepage/bloc/homepage_bloc.dart';
+import 'pages/homepage/bloc/homepage_event.dart';
+import 'pages/homepage/homepage.dart';
 import 'providers/audio_provider.dart';
 import 'providers/theme_provider.dart';
 

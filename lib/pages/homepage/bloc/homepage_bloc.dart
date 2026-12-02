@@ -12,6 +12,7 @@ class HomepageBloc extends Bloc<HomepageEvent, HomepageState> {
         )) {
     on<LoadHomepageData>(_onLoadHomepageData);
     on<ChangeSelectedDate>(_onChangeSelectedDate);
+    on<RecordBatchTransaction>(_onRecordBatchTransaction);
   }
 
   void _onLoadHomepageData(
@@ -30,5 +31,16 @@ class HomepageBloc extends Bloc<HomepageEvent, HomepageState> {
   ) {
     final updatedDate = state.selectedDate.add(Duration(days: event.dayOffset));
     emit(state.copyWith(selectedDate: updatedDate));
+  }
+
+  void _onRecordBatchTransaction(
+    RecordBatchTransaction event,
+    Emitter<HomepageState> emit,
+  ) {
+    if (event.isExpense) {
+      emit(state.copyWith(pengeluaran: state.pengeluaran + event.totalAmount));
+    } else {
+      emit(state.copyWith(pemasukan: state.pemasukan + event.totalAmount));
+    }
   }
 }

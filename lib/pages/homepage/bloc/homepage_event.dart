@@ -17,3 +17,16 @@ class ChangeSelectedDate extends HomepageEvent {
   @override
   List<Object?> get props => [dayOffset];
 }
+
+class RecordBatchTransaction extends HomepageEvent {
+  final bool isExpense;
+  final double totalAmount;
+
+  const RecordBatchTransaction({
+    required this.isExpense,
+    required this.totalAmount,
+  });
+
+  @override
+  List<Object?> get props => [isExpense, totalAmount];
+}
