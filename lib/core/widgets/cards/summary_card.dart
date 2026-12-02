@@ -10,6 +10,9 @@ class SummaryCard extends StatelessWidget {
   final double pengeluaran;
   final VoidCallback onPrevDate;
   final VoidCallback onNextDate;
+  final VoidCallback? onTapRencana;
+  final VoidCallback? onTapRekap;
+  final VoidCallback? onTapDetail;
 
   const SummaryCard({
     super.key,
@@ -19,6 +22,9 @@ class SummaryCard extends StatelessWidget {
     required this.pengeluaran,
     required this.onPrevDate,
     required this.onNextDate,
+    this.onTapRencana,
+    this.onTapRekap,
+    this.onTapDetail,
   });
 
   @override
@@ -41,7 +47,6 @@ class SummaryCard extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(
               children: [
-                // Navigasi Tanggal
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -69,29 +74,39 @@ class SummaryCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 14),
-                // 3 Kolom Nominal
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    _buildStatItem('Pemasukan', Formatters.rupiah(pemasukan), cardText),
-                    _buildStatItem('Uang tersisa', Formatters.rupiah(uangTersisa), cardText),
-                    _buildStatItem('Pengeluaran', Formatters.rupiah(pengeluaran), cardText),
+                    _buildStatItem(
+                      'Pemasukan',
+                      Formatters.rupiah(pemasukan),
+                      cardText,
+                    ),
+                    _buildStatItem(
+                      'Uang tersisa',
+                      Formatters.rupiah(uangTersisa),
+                      cardText,
+                    ),
+                    _buildStatItem(
+                      'Pengeluaran',
+                      Formatters.rupiah(pengeluaran),
+                      cardText,
+                    ),
                   ],
                 ),
               ],
             ),
           ),
-          // Bar Menu Bawah (Rencana | Rekap | Detail)
           Container(
             color: tabBg,
             padding: const EdgeInsets.symmetric(vertical: 11),
             child: Row(
               children: [
-                _buildTabLabel('Rencana', tabText),
+                _buildTabLabel('Rencana', tabText, onTap: onTapRencana),
                 Container(width: 1.2, height: 18, color: tabText),
-                _buildTabLabel('Rekap', tabText),
+                _buildTabLabel('Rekap', tabText, onTap: onTapRekap),
                 Container(width: 1.2, height: 18, color: tabText),
-                _buildTabLabel('Detail', tabText),
+                _buildTabLabel('Detail', tabText, onTap: onTapDetail),
               ],
             ),
           ),
@@ -124,15 +139,21 @@ class SummaryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTabLabel(String title, Color color) {
+  Widget _buildTabLabel(String title, Color color, {VoidCallback? onTap}) {
     return Expanded(
-      child: Center(
-        child: Text(
-          title,
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w700,
-            fontSize: 12.5,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: Center(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: color,
+                fontWeight: FontWeight.w700,
+                fontSize: 12.5,
+              ),
+            ),
           ),
         ),
       ),

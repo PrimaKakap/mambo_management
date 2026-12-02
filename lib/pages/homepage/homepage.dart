@@ -9,6 +9,7 @@ import '../../core/widgets/sheets/transaction_type_sheet.dart';
 import '../../data/models/transaction_category.dart';
 import '../../providers/audio_provider.dart';
 import '../../providers/theme_provider.dart';
+import '../detail/detail_page.dart';
 import '../record_transaction/bloc/record_transaction_state.dart';
 import '../record_transaction/record_transaction.dart';
 import 'bloc/homepage_bloc.dart';
@@ -25,6 +26,13 @@ class Homepage extends StatefulWidget {
 class _HomepageState extends State<Homepage> {
   Offset? _dragStartPosition;
 
+  void _openDetailPage() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DetailPage()),
+    );
+  }
+
   void _openCategorySheet(TransactionType type) {
     TransactionTypeSheet.show(
       context,
@@ -40,10 +48,14 @@ class _HomepageState extends State<Homepage> {
         if (result != null && mounted) {
           context.read<HomepageBloc>().add(
                 RecordBatchTransaction(
+                  categoryId: result.category.id,
                   isExpense: result.category.type == TransactionType.expense,
-                  totalAmount: result.totalAmount,
+                  items: result.items,
                 ),
               );
+
+          // Langsung arahkan ke halaman Detail setelah menyimpan pencatatan
+          _openDetailPage();
         }
       },
     );
@@ -80,6 +92,12 @@ class _HomepageState extends State<Homepage> {
             );
           }
         },
+        onHorizontalDragEnd: (details) {
+          // Swipe dari kanan ke kiri layar -> buka halaman Detail
+          if ((details.primaryVelocity ?? 0) < -400) {
+            _openDetailPage();
+          }
+        },
         child: SafeArea(
           bottom: false, // Menghilangkan celah putih di atas navbar Android
           child: BlocBuilder<HomepageBloc, HomepageState>(
@@ -106,6 +124,7 @@ class _HomepageState extends State<Homepage> {
                           onNextDate: () => context
                               .read<HomepageBloc>()
                               .add(const ChangeSelectedDate(1)),
+                          onTapDetail: _openDetailPage,
                         ),
                         const SizedBox(height: 14),
                         Row(

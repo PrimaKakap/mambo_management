@@ -1,11 +1,17 @@
 //lib/pages/bloc/homepage_bloc.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../data/database/transaction_dao.dart';
+import '../../../data/models/transaction_category.dart';
+import '../../../data/models/transaction_record.dart';
 import 'homepage_event.dart';
 import 'homepage_state.dart';
 
 class HomepageBloc extends Bloc<HomepageEvent, HomepageState> {
-  HomepageBloc()
-      : super(HomepageState(
+  final TransactionDao _transactionDao;
+
+  HomepageBloc({TransactionDao? transactionDao})
+      : _transactionDao = transactionDao ?? TransactionDao(),
+        super(HomepageState(
           selectedDate: DateTime.now(),
           pemasukan: 0,
           pengeluaran: 0,
@@ -15,32 +21,60 @@ class HomepageBloc extends Bloc<HomepageEvent, HomepageState> {
     on<RecordBatchTransaction>(_onRecordBatchTransaction);
   }
 
-  void _onLoadHomepageData(
-    LoadHomepageData event,
+  Future<void> _syncTotalsForDate(
+    DateTime date,
     Emitter<HomepageState> emit,
-  ) {
+  ) async {
+    final records = await _transactionDao.getByDate(date);
+    final totalIncome = records
+        .where((r) => r.type == TransactionType.income)
+        .fold(0.0, (sum, r) => sum + r.amount);
+    final totalExpense = records
+        .where((r) => r.type == TransactionType.expense)
+        .fold(0.0, (sum, r) => sum + r.amount);
+
     emit(state.copyWith(
-      pemasukan: 0,
-      pengeluaran: 0,
+      selectedDate: date,
+      pemasukan: totalIncome,
+      pengeluaran: totalExpense,
     ));
   }
 
-  void _onChangeSelectedDate(
-    ChangeSelectedDate event,
+  Future<void> _onLoadHomepageData(
+    LoadHomepageData event,
     Emitter<HomepageState> emit,
-  ) {
-    final updatedDate = state.selectedDate.add(Duration(days: event.dayOffset));
-    emit(state.copyWith(selectedDate: updatedDate));
+  ) async {
+    await _syncTotalsForDate(state.selectedDate, emit);
   }
 
-  void _onRecordBatchTransaction(
+  Future<void> _onChangeSelectedDate(
+    ChangeSelectedDate event,
+    Emitter<HomepageState> emit,
+  ) async {
+    final updatedDate = state.selectedDate.add(Duration(days: event.dayOffset));
+    await _syncTotalsForDate(updatedDate, emit);
+  }
+
+  Future<void> _onRecordBatchTransaction(
     RecordBatchTransaction event,
     Emitter<HomepageState> emit,
-  ) {
-    if (event.isExpense) {
-      emit(state.copyWith(pengeluaran: state.pengeluaran + event.totalAmount));
-    } else {
-      emit(state.copyWith(pemasukan: state.pemasukan + event.totalAmount));
-    }
+  ) async {
+    final now = DateTime.now();
+    final recordsToSave = event.items
+        .map(
+          (item) => TransactionRecord(
+            categoryId: event.categoryId,
+            type: event.isExpense
+                ? TransactionType.expense
+                : TransactionType.income,
+            title: item.name,
+            amount: item.amount,
+            createdAt: now,
+          ),
+        )
+        .toList();
+
+    await _transactionDao.insertBatch(recordsToSave);
+    await _syncTotalsForDate(now, emit);
   }
 }

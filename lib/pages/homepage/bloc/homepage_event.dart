@@ -19,14 +19,16 @@ class ChangeSelectedDate extends HomepageEvent {
 }
 
 class RecordBatchTransaction extends HomepageEvent {
+  final String categoryId;
   final bool isExpense;
-  final double totalAmount;
+  final List<({String name, double amount})> items;
 
   const RecordBatchTransaction({
+    required this.categoryId,
     required this.isExpense,
-    required this.totalAmount,
+    required this.items,
   });
 
   @override
-  List<Object?> get props => [isExpense, totalAmount];
+  List<Object?> get props => [categoryId, isExpense, items];
 }

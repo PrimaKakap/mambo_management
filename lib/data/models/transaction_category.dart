@@ -105,4 +105,17 @@ class TransactionCategoryItem {
       type: TransactionType.income,
     ),
   ];
+
+  static TransactionCategoryItem findById(String id) {
+    final all = [...expenseCategories, ...incomeCategories];
+    return all.firstWhere(
+      (item) => item.id == id,
+      orElse: () => const TransactionCategoryItem(
+        id: 'unknown',
+        name: 'Lainnya',
+        icon: Icons.more_horiz,
+        type: TransactionType.expense,
+      ),
+    );
+  }
 }
