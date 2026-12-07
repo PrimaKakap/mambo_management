@@ -18,7 +18,8 @@ class MainShellPage extends StatefulWidget {
 class _MainShellPageState extends State<MainShellPage> {
   late final PageController _pageController;
   late final DetailBloc _detailBloc;
-  int _currentIndex = 1; // Default di tengah (Homepage)
+  int _currentIndex = 1;
+  bool _isSettingsOpen = false;
 
   @override
   void initState() {
@@ -35,6 +36,7 @@ class _MainShellPageState extends State<MainShellPage> {
   }
 
   void _animateToPage(int index) {
+    if (_isSettingsOpen) return;
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 300),
@@ -49,7 +51,10 @@ class _MainShellPageState extends State<MainShellPage> {
       child: Scaffold(
         body: PageView(
           controller: _pageController,
-          physics: const BouncingScrollPhysics(),
+          // Kunci geseran halaman saat Pengaturan terbuka
+          physics: _isSettingsOpen
+              ? const NeverScrollableScrollPhysics()
+              : const BouncingScrollPhysics(),
           onPageChanged: (index) {
             setState(() => _currentIndex = index);
             if (index == 2) {
@@ -57,25 +62,27 @@ class _MainShellPageState extends State<MainShellPage> {
             }
           },
           children: [
-            // Index 0: Placeholder Rekap (akan digarap tahap berikutnya)
             const _RekapPlaceholderView(),
-
-            // Index 1: Homepage
             Homepage(
               onNavigateToDetail: () => _animateToPage(2),
               onNavigateToRekap: () => _animateToPage(0),
+              onSettingsVisibilityChanged: (isOpen) {
+                if (_isSettingsOpen != isOpen) {
+                  setState(() => _isSettingsOpen = isOpen);
+                }
+              },
             ),
-
-            // Index 2: Detail Page
             DetailPage(
               onBackToHome: () => _animateToPage(1),
             ),
           ],
         ),
-        // Navbar berada di level induk: selalu di depan & tidak ikut tergeser animasi halaman
-        bottomNavigationBar: MamboBottomNavbar(
-          currentIndex: _currentIndex,
-          onTap: _animateToPage,
+        bottomNavigationBar: IgnorePointer(
+          ignoring: _isSettingsOpen,
+          child: MamboBottomNavbar(
+            currentIndex: _currentIndex,
+            onTap: _animateToPage,
+          ),
         ),
       ),
     );

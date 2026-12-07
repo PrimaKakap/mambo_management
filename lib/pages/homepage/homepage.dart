@@ -20,11 +20,13 @@ import 'bloc/homepage_state.dart';
 class Homepage extends StatefulWidget {
   final VoidCallback onNavigateToDetail;
   final VoidCallback onNavigateToRekap;
+  final ValueChanged<bool>? onSettingsVisibilityChanged;
 
   const Homepage({
     super.key,
     required this.onNavigateToDetail,
     required this.onNavigateToRekap,
+    this.onSettingsVisibilityChanged,
   });
 
   @override
@@ -35,19 +37,23 @@ class _HomepageState extends State<Homepage> {
   Offset? _dragStartPosition;
   bool _isSettingsOpen = false;
 
+  void _setSettingsOpen(bool isOpen) {
+    setState(() => _isSettingsOpen = isOpen);
+    widget.onSettingsVisibilityChanged?.call(isOpen);
+  }
+
   void _openCategorySheet(TransactionType type) {
     if (_isSettingsOpen) return;
 
     final hasSetBalance =
         context.read<HomepageBloc>().state.hasSetInitialBalance;
 
-    // Trigger peringatan setiap kali user mencoba mencatat namun saldo awal belum diatur
     if (!hasSetBalance) {
       InitialBalanceWarningDialog.show(
         context,
         onOpenSettings: () {
           if (!mounted) return;
-          setState(() => _isSettingsOpen = true);
+          _setSettingsOpen(true);
         },
       );
       return;
@@ -91,6 +97,7 @@ class _HomepageState extends State<Homepage> {
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onVerticalDragStart: (details) {
+          if (_isSettingsOpen) return;
           _dragStartPosition = details.globalPosition;
         },
         onVerticalDragEnd: (details) {
@@ -114,83 +121,85 @@ class _HomepageState extends State<Homepage> {
             builder: (context, state) {
               return Stack(
                 children: [
-                  // Layer Utama Homepage
-                  Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(16, topPadding, 16, 0),
-                        child: Column(
-                          children: [
-                            HeaderCard(
-                              songTitle: audioProvider.trackTitle,
-                              isPlaying: audioProvider.isPlaying,
-                            ),
-                            const SizedBox(height: 12),
-                            SummaryCard(
-                              selectedDate: state.selectedDate,
-                              pemasukan: state.pemasukan,
-                              uangTersisa: state.uangTersisa,
-                              pengeluaran: state.pengeluaran,
-                              onPrevDate: () => context
-                                  .read<HomepageBloc>()
-                                  .add(const ChangeSelectedDate(-1)),
-                              onNextDate: () => context
-                                  .read<HomepageBloc>()
-                                  .add(const ChangeSelectedDate(1)),
-                              onTapRekap: widget.onNavigateToRekap,
-                              onTapDetail: widget.onNavigateToDetail,
-                            ),
-                            const SizedBox(height: 14),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: PrimaryActionButton(
-                                    label: 'Catat pemasukan',
-                                    onTap: () => _openCategorySheet(
-                                      TransactionType.income,
+                  // Layer Utama Homepage (dinonaktifkan saat Pengaturan terbuka)
+                  IgnorePointer(
+                    ignoring: _isSettingsOpen,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(16, topPadding, 16, 0),
+                          child: Column(
+                            children: [
+                              HeaderCard(
+                                songTitle: audioProvider.trackTitle,
+                                isPlaying: audioProvider.isPlaying,
+                              ),
+                              const SizedBox(height: 12),
+                              SummaryCard(
+                                selectedDate: state.selectedDate,
+                                pemasukan: state.pemasukan,
+                                uangTersisa: state.uangTersisa,
+                                pengeluaran: state.pengeluaran,
+                                onPrevDate: () => context
+                                    .read<HomepageBloc>()
+                                    .add(const ChangeSelectedDate(-1)),
+                                onNextDate: () => context
+                                    .read<HomepageBloc>()
+                                    .add(const ChangeSelectedDate(1)),
+                                onTapRekap: widget.onNavigateToRekap,
+                                onTapDetail: widget.onNavigateToDetail,
+                              ),
+                              const SizedBox(height: 14),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: PrimaryActionButton(
+                                      label: 'Catat pemasukan',
+                                      onTap: () => _openCategorySheet(
+                                        TransactionType.income,
+                                      ),
                                     ),
                                   ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: PrimaryActionButton(
-                                    label: 'Catat pengeluaran',
-                                    onTap: () => _openCategorySheet(
-                                      TransactionType.expense,
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: PrimaryActionButton(
+                                      label: 'Catat pengeluaran',
+                                      onTap: () => _openCategorySheet(
+                                        TransactionType.expense,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: MamboStage(
-                          characterAsset: state.characterAsset,
-                          isAudioPlaying: audioProvider.isPlaying,
-                          isSfxMuted: audioProvider.isSfxMuted,
-                          onToggleSfxMute: () =>
-                              context.read<AudioProvider>().toggleSfxMute(),
-                          onToggleAudio: () =>
-                              context.read<AudioProvider>().toggleBgm(),
-                          onToggleTheme: () =>
-                              context.read<ThemeProvider>().toggleTheme(),
-                          onOpenSettings: () =>
-                              setState(() => _isSettingsOpen = true),
+                        const SizedBox(height: 8),
+                        Expanded(
+                          child: MamboStage(
+                            characterAsset: state.characterAsset,
+                            isAudioPlaying: audioProvider.isPlaying,
+                            isSfxMuted: audioProvider.isSfxMuted,
+                            onToggleSfxMute: () =>
+                                context.read<AudioProvider>().toggleSfxMute(),
+                            onToggleAudio: () =>
+                                context.read<AudioProvider>().toggleBgm(),
+                            onToggleTheme: () =>
+                                context.read<ThemeProvider>().toggleTheme(),
+                            onOpenSettings: () => _setSettingsOpen(true),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
 
-                  // Overlay Card Pengaturan (Muncul tepat di bawah HeaderCard)
+                  // Overlay Card Pengaturan
                   if (_isSettingsOpen)
                     Positioned.fill(
                       child: GestureDetector(
-                        onTap: () => setState(() => _isSettingsOpen = false),
+                        onTap: () => _setSettingsOpen(false),
                         child: Container(
-                          color: Colors.black.withValues(alpha: 0.18),
+                          color: Colors.black.withValues(alpha: 0.42),
                           padding: EdgeInsets.fromLTRB(
                             16,
                             topPadding + 106,
@@ -214,8 +223,7 @@ class _HomepageState extends State<Homepage> {
                               onChangedBgmVolume: (val) => context
                                   .read<AudioProvider>()
                                   .setBgmVolume(val),
-                              onClose: () =>
-                                  setState(() => _isSettingsOpen = false),
+                              onClose: () => _setSettingsOpen(false),
                             ),
                           ),
                         ),
