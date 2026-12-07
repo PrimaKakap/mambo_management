@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../theme/app_colors.dart';
-import '../navigation/mambo_bottom_navbar.dart';
 import 'mambo_character.dart';
 import 'speaker_indicator.dart';
 
@@ -13,7 +12,6 @@ class MamboStage extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final VoidCallback onToggleAudio;
   final VoidCallback onToggleSfxMute;
-  final ValueChanged<int> onNavTap;
 
   const MamboStage({
     super.key,
@@ -23,14 +21,11 @@ class MamboStage extends StatelessWidget {
     required this.onToggleTheme,
     required this.onToggleAudio,
     required this.onToggleSfxMute,
-    required this.onNavTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bottomInset = MediaQuery.paddingOf(context).bottom;
-
     final archColor = isDark ? AppColors.darkArch : AppColors.lightArch;
     final bottomStripColor =
         isDark ? const Color(0xFF26170D) : AppColors.brownDarkBase;
@@ -49,8 +44,7 @@ class MamboStage extends StatelessWidget {
           final stageW = constraints.maxWidth;
           final stageH = constraints.maxHeight;
 
-          // Tinggi area navbar (68px + safe area bawah HP)
-          final bottomBarH = 68.0 + bottomInset;
+          final bottomBarH = (stageH * 0.08).clamp(16.0, 28.0);
           final availableStageH = (stageH - bottomBarH).clamp(180.0, 600.0);
 
           final visualTableH = stageW * 0.26;
@@ -79,7 +73,7 @@ class MamboStage extends StatelessWidget {
                 ),
               ),
 
-              // 2. Strip Dasar Cokelat Tua
+              // 2. Strip Dasar Cokelat Tua (menyambung mulus ke navbar di bawahnya)
               Positioned(
                 left: 0,
                 right: 0,
@@ -156,17 +150,6 @@ class MamboStage extends StatelessWidget {
                       onTap: onToggleTheme,
                     ),
                   ],
-                ),
-              ),
-
-              // 7. Navigation Bar Bawah (Home aktif: index 1)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: MamboBottomNavbar(
-                  currentIndex: 1,
-                  onTap: onNavTap,
                 ),
               ),
             ],

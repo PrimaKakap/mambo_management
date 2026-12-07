@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
 import 'pages/homepage/bloc/homepage_bloc.dart';
 import 'pages/homepage/bloc/homepage_event.dart';
-import 'pages/homepage/homepage.dart';
+import 'pages/main_shell/main_shell_page.dart';
 import 'providers/audio_provider.dart';
 import 'providers/theme_provider.dart';
 
@@ -35,7 +35,7 @@ class MamboManajemenApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeProvider.themeMode,
-      home: const Homepage(),
+      home: const MainShellPage(),
     );
   }
 }

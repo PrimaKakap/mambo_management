@@ -9,7 +9,6 @@ import '../../core/widgets/sheets/transaction_type_sheet.dart';
 import '../../data/models/transaction_category.dart';
 import '../../providers/audio_provider.dart';
 import '../../providers/theme_provider.dart';
-import '../detail/detail_page.dart';
 import '../record_transaction/bloc/record_transaction_state.dart';
 import '../record_transaction/record_transaction.dart';
 import 'bloc/homepage_bloc.dart';
@@ -17,7 +16,14 @@ import 'bloc/homepage_event.dart';
 import 'bloc/homepage_state.dart';
 
 class Homepage extends StatefulWidget {
-  const Homepage({super.key});
+  final VoidCallback onNavigateToDetail;
+  final VoidCallback onNavigateToRekap;
+
+  const Homepage({
+    super.key,
+    required this.onNavigateToDetail,
+    required this.onNavigateToRekap,
+  });
 
   @override
   State<Homepage> createState() => _HomepageState();
@@ -25,40 +31,6 @@ class Homepage extends StatefulWidget {
 
 class _HomepageState extends State<Homepage> {
   Offset? _dragStartPosition;
-
-  void _openDetailPage() {
-    Navigator.push(
-      context,
-      PageRouteBuilder(
-        pageBuilder: (_, _, _) => const DetailPage(),
-        transitionsBuilder: (_, animation, _, child) {
-          final slide = Tween<Offset>(
-            begin: const Offset(1.0, 0.0),
-            end: Offset.zero,
-          ).animate(
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-          );
-          return SlideTransition(position: slide, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 260),
-      ),
-    );
-  }
-
-  void _handleBottomNavTap(int index) {
-    if (index == 0) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Halaman Rekap akan dibuat pada tahap berikutnya.'),
-            duration: Duration(seconds: 2),
-          ),
-        );
-    } else if (index == 2) {
-      _openDetailPage();
-    }
-  }
 
   void _openCategorySheet(TransactionType type) {
     TransactionTypeSheet.show(
@@ -81,7 +53,8 @@ class _HomepageState extends State<Homepage> {
                 ),
               );
 
-          _openDetailPage();
+          // Berpindah halus ke halaman Detail setelah mencatat transaksi
+          widget.onNavigateToDetail();
         }
       },
     );
@@ -116,12 +89,6 @@ class _HomepageState extends State<Homepage> {
             );
           }
         },
-        onHorizontalDragEnd: (details) {
-          // Swipe dari kanan ke kiri layar -> buka halaman Detail
-          if ((details.primaryVelocity ?? 0) < -400) {
-            _openDetailPage();
-          }
-        },
         child: SafeArea(
           bottom: false,
           child: BlocBuilder<HomepageBloc, HomepageState>(
@@ -148,7 +115,8 @@ class _HomepageState extends State<Homepage> {
                           onNextDate: () => context
                               .read<HomepageBloc>()
                               .add(const ChangeSelectedDate(1)),
-                          onTapDetail: _openDetailPage,
+                          onTapRekap: widget.onNavigateToRekap,
+                          onTapDetail: widget.onNavigateToDetail,
                         ),
                         const SizedBox(height: 14),
                         Row(
@@ -187,7 +155,6 @@ class _HomepageState extends State<Homepage> {
                           context.read<AudioProvider>().toggleBgm(),
                       onToggleTheme: () =>
                           context.read<ThemeProvider>().toggleTheme(),
-                      onNavTap: _handleBottomNavTap,
                     ),
                   ),
                 ],
