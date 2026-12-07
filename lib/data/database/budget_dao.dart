@@ -1,38 +1,35 @@
 //lib/data/database/transaction_dao.dart
 import 'package:sqflite/sqflite.dart';
-import '../models/transaction_record.dart';
 import 'database_helper.dart';
 
-class TransactionDao {
+class BudgetDao {
   final DatabaseHelper _dbHelper = DatabaseHelper.instance;
 
-  /// Menyimpan 1 atau banyak transaksi sekaligus dalam 1 batch SQLite
-  Future<void> insertBatch(List<TransactionRecord> records) async {
+  Future<({double initialBalance, bool hasSetBalance})> getInitialBalance() async {
     final db = await _dbHelper.database;
-    final batch = db.batch();
-    for (final record in records) {
-      batch.insert(
-        'transactions',
-        record.toMap(),
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+    final rows = await db.query('app_settings', where: 'id = 1', limit: 1);
+
+    if (rows.isEmpty) {
+      return (initialBalance: 0.0, hasSetBalance: false);
     }
-    await batch.commit(noResult: true);
+
+    final row = rows.first;
+    return (
+      initialBalance: (row['initial_balance'] as num?)?.toDouble() ?? 0.0,
+      hasSetBalance: (row['has_set_balance'] as int? ?? 0) == 1,
+    );
   }
 
-  /// Mengambil daftar transaksi berdasarkan tanggal (YYYY-MM-DD), terbaru di atas
-  Future<List<TransactionRecord>> getByDate(DateTime date) async {
+  Future<void> saveInitialBalance(double amount) async {
     final db = await _dbHelper.database;
-    final datePrefix =
-        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-
-    final maps = await db.query(
-      'transactions',
-      where: 'created_at LIKE ?',
-      whereArgs: ['$datePrefix%'],
-      orderBy: 'id DESC',
+    await db.insert(
+      'app_settings',
+      {
+        'id': 1,
+        'initial_balance': amount,
+        'has_set_balance': 1,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
     );
-
-    return maps.map((e) => TransactionRecord.fromMap(e)).toList();
   }
 }

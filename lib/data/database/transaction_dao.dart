@@ -33,4 +33,29 @@ class TransactionDao {
 
     return maps.map((e) => TransactionRecord.fromMap(e)).toList();
   }
+
+  /// Menghitung selisih kumulatif (total pemasukan - total pengeluaran) dari awal sampai akhir [date]
+  Future<double> getCumulativeNetUpToDate(DateTime date) async {
+    final db = await _dbHelper.database;
+    final endOfDayPrefix =
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}T23:59:59.999999';
+
+    final maps = await db.query(
+      'transactions',
+      columns: ['type', 'amount'],
+      where: 'created_at <= ?',
+      whereArgs: [endOfDayPrefix],
+    );
+
+    double net = 0.0;
+    for (final row in maps) {
+      final amount = (row['amount'] as num).toDouble();
+      if (row['type'] == 'income') {
+        net += amount;
+      } else {
+        net -= amount;
+      }
+    }
+    return net;
+  }
 }

@@ -1,10 +1,12 @@
 //lib/pages/homepage.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../core/widgets/errors/initial_balance_warning_dialog.dart';
 import '../../core/widgets/buttons/primary_action_button.dart';
 import '../../core/widgets/cards/header_card.dart';
 import '../../core/widgets/cards/summary_card.dart';
 import '../../core/widgets/character/mambo_stage.dart';
+import '../../core/widgets/settings/settings_card.dart';
 import '../../core/widgets/sheets/transaction_type_sheet.dart';
 import '../../data/models/transaction_category.dart';
 import '../../providers/audio_provider.dart';
@@ -31,8 +33,26 @@ class Homepage extends StatefulWidget {
 
 class _HomepageState extends State<Homepage> {
   Offset? _dragStartPosition;
+  bool _isSettingsOpen = false;
 
   void _openCategorySheet(TransactionType type) {
+    if (_isSettingsOpen) return;
+
+    final hasSetBalance =
+        context.read<HomepageBloc>().state.hasSetInitialBalance;
+
+    // Trigger peringatan setiap kali user mencoba mencatat namun saldo awal belum diatur
+    if (!hasSetBalance) {
+      InitialBalanceWarningDialog.show(
+        context,
+        onOpenSettings: () {
+          if (!mounted) return;
+          setState(() => _isSettingsOpen = true);
+        },
+      );
+      return;
+    }
+
     TransactionTypeSheet.show(
       context,
       type: type,
@@ -53,7 +73,6 @@ class _HomepageState extends State<Homepage> {
                 ),
               );
 
-          // Berpindah halus ke halaman Detail setelah mencatat transaksi
           widget.onNavigateToDetail();
         }
       },
@@ -77,7 +96,7 @@ class _HomepageState extends State<Homepage> {
         onVerticalDragEnd: (details) {
           final startPos = _dragStartPosition;
           _dragStartPosition = null;
-          if (startPos == null) return;
+          if (startPos == null || _isSettingsOpen) return;
 
           final startedInBottomHalf = startPos.dy > screenHeight * 0.55;
           final isSwipeUp = (details.primaryVelocity ?? 0) < -350;
@@ -93,70 +112,115 @@ class _HomepageState extends State<Homepage> {
           bottom: false,
           child: BlocBuilder<HomepageBloc, HomepageState>(
             builder: (context, state) {
-              return Column(
+              return Stack(
                 children: [
-                  Padding(
-                    padding: EdgeInsets.fromLTRB(16, topPadding, 16, 0),
-                    child: Column(
-                      children: [
-                        HeaderCard(
-                          songTitle: audioProvider.trackTitle,
-                          isPlaying: audioProvider.isPlaying,
-                        ),
-                        const SizedBox(height: 12),
-                        SummaryCard(
-                          selectedDate: state.selectedDate,
-                          pemasukan: state.pemasukan,
-                          uangTersisa: state.uangTersisa,
-                          pengeluaran: state.pengeluaran,
-                          onPrevDate: () => context
-                              .read<HomepageBloc>()
-                              .add(const ChangeSelectedDate(-1)),
-                          onNextDate: () => context
-                              .read<HomepageBloc>()
-                              .add(const ChangeSelectedDate(1)),
-                          onTapRekap: widget.onNavigateToRekap,
-                          onTapDetail: widget.onNavigateToDetail,
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
+                  // Layer Utama Homepage
+                  Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(16, topPadding, 16, 0),
+                        child: Column(
                           children: [
-                            Expanded(
-                              child: PrimaryActionButton(
-                                label: 'Catat pemasukan',
-                                onTap: () => _openCategorySheet(
-                                  TransactionType.income,
-                                ),
-                              ),
+                            HeaderCard(
+                              songTitle: audioProvider.trackTitle,
+                              isPlaying: audioProvider.isPlaying,
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: PrimaryActionButton(
-                                label: 'Catat pengeluaran',
-                                onTap: () => _openCategorySheet(
-                                  TransactionType.expense,
+                            const SizedBox(height: 12),
+                            SummaryCard(
+                              selectedDate: state.selectedDate,
+                              pemasukan: state.pemasukan,
+                              uangTersisa: state.uangTersisa,
+                              pengeluaran: state.pengeluaran,
+                              onPrevDate: () => context
+                                  .read<HomepageBloc>()
+                                  .add(const ChangeSelectedDate(-1)),
+                              onNextDate: () => context
+                                  .read<HomepageBloc>()
+                                  .add(const ChangeSelectedDate(1)),
+                              onTapRekap: widget.onNavigateToRekap,
+                              onTapDetail: widget.onNavigateToDetail,
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: PrimaryActionButton(
+                                    label: 'Catat pemasukan',
+                                    onTap: () => _openCategorySheet(
+                                      TransactionType.income,
+                                    ),
+                                  ),
                                 ),
-                              ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: PrimaryActionButton(
+                                    label: 'Catat pengeluaran',
+                                    onTap: () => _openCategorySheet(
+                                      TransactionType.expense,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 8),
+                      Expanded(
+                        child: MamboStage(
+                          characterAsset: state.characterAsset,
+                          isAudioPlaying: audioProvider.isPlaying,
+                          isSfxMuted: audioProvider.isSfxMuted,
+                          onToggleSfxMute: () =>
+                              context.read<AudioProvider>().toggleSfxMute(),
+                          onToggleAudio: () =>
+                              context.read<AudioProvider>().toggleBgm(),
+                          onToggleTheme: () =>
+                              context.read<ThemeProvider>().toggleTheme(),
+                          onOpenSettings: () =>
+                              setState(() => _isSettingsOpen = true),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: MamboStage(
-                      characterAsset: state.characterAsset,
-                      isAudioPlaying: audioProvider.isPlaying,
-                      isSfxMuted: audioProvider.isSfxMuted,
-                      onToggleSfxMute: () =>
-                          context.read<AudioProvider>().toggleSfxMute(),
-                      onToggleAudio: () =>
-                          context.read<AudioProvider>().toggleBgm(),
-                      onToggleTheme: () =>
-                          context.read<ThemeProvider>().toggleTheme(),
+
+                  // Overlay Card Pengaturan (Muncul tepat di bawah HeaderCard)
+                  if (_isSettingsOpen)
+                    Positioned.fill(
+                      child: GestureDetector(
+                        onTap: () => setState(() => _isSettingsOpen = false),
+                        child: Container(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          padding: EdgeInsets.fromLTRB(
+                            16,
+                            topPadding + 106,
+                            16,
+                            12,
+                          ),
+                          alignment: Alignment.topCenter,
+                          child: GestureDetector(
+                            onTap: () {},
+                            child: SettingsCard(
+                              initialBalance: state.initialBalance,
+                              hasSetInitialBalance: state.hasSetInitialBalance,
+                              sfxVolume: audioProvider.sfxVolume,
+                              bgmVolume: audioProvider.bgmVolume,
+                              onSaveInitialBalance: (val) => context
+                                  .read<HomepageBloc>()
+                                  .add(UpdateInitialBalance(val)),
+                              onChangedSfxVolume: (val) => context
+                                  .read<AudioProvider>()
+                                  .setSfxVolume(val),
+                              onChangedBgmVolume: (val) => context
+                                  .read<AudioProvider>()
+                                  .setBgmVolume(val),
+                              onClose: () =>
+                                  setState(() => _isSettingsOpen = false),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               );
             },

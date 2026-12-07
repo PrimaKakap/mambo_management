@@ -20,7 +20,7 @@ class DatabaseHelper {
 
     return openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: (db, version) async {
         await db.execute('''
           CREATE TABLE transactions (
@@ -32,7 +32,28 @@ class DatabaseHelper {
             created_at TEXT NOT NULL
           )
         ''');
+        await _createSettingsTable(db);
       },
+      onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await _createSettingsTable(db);
+        }
+      },
+    );
+  }
+
+  Future<void> _createSettingsTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS app_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        initial_balance REAL NOT NULL DEFAULT 0,
+        has_set_balance INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+    await db.insert(
+      'app_settings',
+      {'id': 1, 'initial_balance': 0.0, 'has_set_balance': 0},
+      conflictAlgorithm: ConflictAlgorithm.ignore,
     );
   }
 }

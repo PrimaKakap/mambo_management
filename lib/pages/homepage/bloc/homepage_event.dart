@@ -1,4 +1,3 @@
-//lib/pages/bloc/homepage_event.dart
 import 'package:equatable/equatable.dart';
 
 abstract class HomepageEvent extends Equatable {
@@ -11,7 +10,7 @@ abstract class HomepageEvent extends Equatable {
 class LoadHomepageData extends HomepageEvent {}
 
 class ChangeSelectedDate extends HomepageEvent {
-  final int dayOffset; // -1 untuk mundur sehari, +1 untuk maju sehari
+  final int dayOffset;
   const ChangeSelectedDate(this.dayOffset);
 
   @override
@@ -31,4 +30,12 @@ class RecordBatchTransaction extends HomepageEvent {
 
   @override
   List<Object?> get props => [categoryId, isExpense, items];
+}
+
+class UpdateInitialBalance extends HomepageEvent {
+  final double amount;
+  const UpdateInitialBalance(this.amount);
+
+  @override
+  List<Object?> get props => [amount];
 }

@@ -12,6 +12,7 @@ class MamboStage extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final VoidCallback onToggleAudio;
   final VoidCallback onToggleSfxMute;
+  final VoidCallback onOpenSettings;
 
   const MamboStage({
     super.key,
@@ -21,6 +22,7 @@ class MamboStage extends StatelessWidget {
     required this.onToggleTheme,
     required this.onToggleAudio,
     required this.onToggleSfxMute,
+    required this.onOpenSettings,
   });
 
   @override
@@ -120,10 +122,10 @@ class MamboStage extends StatelessWidget {
                 ),
               ),
 
-              // 6. Tiga Tombol Kontrol di Sisi Kiri (Volume SFX, BGM, Tema)
+              // 6. Empat Tombol Kontrol di Sisi Kiri (SFX, BGM, Tema, Pengaturan)
               Positioned(
                 left: 16,
-                bottom: bottomBarH + (visualTableH * 0.78),
+                bottom: bottomBarH + (visualTableH * 0.62),
                 child: Column(
                   children: [
                     _CircleControlButton(
@@ -133,7 +135,7 @@ class MamboStage extends StatelessWidget {
                       iconColor: circleBtnIcon,
                       onTap: onToggleSfxMute,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     _CircleControlButton(
                       icon: isAudioPlaying ? Icons.music_note : Icons.music_off,
                       size: btnSize,
@@ -141,13 +143,21 @@ class MamboStage extends StatelessWidget {
                       iconColor: circleBtnIcon,
                       onTap: onToggleAudio,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 8),
                     _CircleControlButton(
                       icon: isDark ? Icons.dark_mode : Icons.wb_sunny,
                       size: btnSize,
                       bgColor: circleBtnBg,
                       iconColor: circleBtnIcon,
                       onTap: onToggleTheme,
+                    ),
+                    const SizedBox(height: 8),
+                    _CircleControlButton(
+                      icon: Icons.settings,
+                      size: btnSize,
+                      bgColor: circleBtnBg,
+                      iconColor: circleBtnIcon,
+                      onTap: onOpenSettings,
                     ),
                   ],
                 ),
