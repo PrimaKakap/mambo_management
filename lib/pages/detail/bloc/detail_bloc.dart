@@ -18,7 +18,6 @@ class DetailBloc extends Bloc<DetailEvent, DetailState> {
     Emitter<DetailState> emit,
   ) async {
     final now = DateTime.now();
-    emit(state.copyWith(today: now, isLoading: true));
     final records = await _transactionDao.getByDate(now);
     emit(state.copyWith(today: now, records: records, isLoading: false));
   }

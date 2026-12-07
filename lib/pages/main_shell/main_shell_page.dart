@@ -35,9 +35,6 @@ class _MainShellPageState extends State<MainShellPage> {
   }
 
   void _animateToPage(int index) {
-    if (index == 2) {
-      _detailBloc.add(LoadTodayDetail());
-    }
     _pageController.animateToPage(
       index,
       duration: const Duration(milliseconds: 300),

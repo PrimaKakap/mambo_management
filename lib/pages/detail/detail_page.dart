@@ -1,4 +1,3 @@
-//lib/pages/detail/detail_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,17 +8,23 @@ import 'bloc/detail_bloc.dart';
 import 'bloc/detail_state.dart';
 
 class DetailPage extends StatelessWidget {
-  final VoidCallback onBackToHome;
+  final VoidCallback? onBackToHome;
 
   const DetailPage({
     super.key,
-    required this.onBackToHome,
+    this.onBackToHome,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const headerBg = AppColors.brownPrimary;
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final topPadding = (screenHeight * 0.018).clamp(12.0, 20.0);
+
+    // Konsisten dengan warna HeaderCard di Homepage
+    final headerBg = isDark ? AppColors.creamSurface : AppColors.brownPrimary;
+    final headerFg = isDark ? AppColors.brownPrimary : Colors.white;
+
     final cardBg = isDark ? AppColors.brownPrimary : AppColors.creamSurface;
     final primaryText = isDark ? Colors.white : AppColors.brownPrimary;
     final subText = primaryText.withValues(alpha: 0.8);
@@ -31,157 +36,148 @@ class DetailPage extends StatelessWidget {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
-        statusBarColor: headerBg,
-        statusBarIconBrightness: Brightness.light,
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
         systemNavigationBarColor: navBarBg,
         systemNavigationBarIconBrightness: Brightness.light,
       ),
       child: Scaffold(
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
-          child: Container(
-            color: headerBg,
-            child: SafeArea(
-              bottom: false,
-              child: SizedBox(
-                height: 56,
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: onBackToHome,
-                        icon: Transform.scale(
-                          scaleX: -1,
-                          child: const Icon(
-                            Icons.play_arrow,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const Text(
-                      'Detail',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        body: BlocBuilder<DetailBloc, DetailState>(
-          builder: (context, state) {
-            if (state.isLoading) {
-              return const Center(child: CircularProgressIndicator());
-            }
+        body: SafeArea(
+          bottom: false,
+          child: BlocBuilder<DetailBloc, DetailState>(
+            builder: (context, state) {
+              if (state.isLoading && state.records.isEmpty) {
+                return const Center(child: CircularProgressIndicator());
+              }
 
-            final incomeMore = state.totalPemasukan > state.totalPengeluaran;
-            final expenseMore = state.totalPengeluaran > state.totalPemasukan;
+              final incomeMore = state.totalPemasukan > state.totalPengeluaran;
+              final expenseMore = state.totalPengeluaran > state.totalPemasukan;
 
-            final incomeDisplay = incomeMore
-                ? '+ ${Formatters.rupiah(state.totalPemasukan)}'
-                : Formatters.rupiah(state.totalPemasukan);
+              final incomeDisplay = incomeMore
+                  ? '+ ${Formatters.rupiah(state.totalPemasukan)}'
+                  : Formatters.rupiah(state.totalPemasukan);
 
-            final expenseDisplay = expenseMore
-                ? '- ${Formatters.rupiah(state.totalPengeluaran)}'
-                : Formatters.rupiah(state.totalPengeluaran);
+              final expenseDisplay = expenseMore
+                  ? '- ${Formatters.rupiah(state.totalPengeluaran)}'
+                  : Formatters.rupiah(state.totalPengeluaran);
 
-            final incomeColor =
-                incomeMore ? const Color(0xFF66E334) : Colors.white;
-            final expenseColor =
-                expenseMore ? const Color(0xFFFF5252) : Colors.white;
+              final incomeColor =
+                  incomeMore ? const Color(0xFF66E334) : Colors.white;
+              final expenseColor =
+                  expenseMore ? const Color(0xFFFF5252) : Colors.white;
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
-                decoration: BoxDecoration(
-                  color: cardBg,
-                  borderRadius: BorderRadius.circular(18),
-                ),
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(16, topPadding, 16, 24),
                 child: Column(
                   children: [
-                    Text(
-                      Formatters.fullDate(state.today),
-                      style: TextStyle(
-                        color: primaryText,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                    // Floating Rounded Header
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        color: headerBg,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Detail',
+                          style: TextStyle(
+                            color: headerFg,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 14),
+
+                    // Card Konten Detail
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 14,
-                      ),
+                      width: double.infinity,
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 22),
                       decoration: BoxDecoration(
-                        color: innerPillBg,
-                        borderRadius: BorderRadius.circular(12),
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Row(
+                      child: Column(
                         children: [
-                          _buildSummaryColumn(
-                            label: 'Pemasukan',
-                            value: incomeDisplay,
-                            valueColor: incomeColor,
+                          Text(
+                            Formatters.fullDate(state.today),
+                            style: TextStyle(
+                              color: primaryText,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                          _buildSummaryColumn(
-                            label: 'Pengeluaran',
-                            value: expenseDisplay,
-                            valueColor: expenseColor,
+                          const SizedBox(height: 14),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 14,
+                            ),
+                            decoration: BoxDecoration(
+                              color: innerPillBg,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                _buildSummaryColumn(
+                                  label: 'Pemasukan',
+                                  value: incomeDisplay,
+                                  valueColor: incomeColor,
+                                ),
+                                _buildSummaryColumn(
+                                  label: 'Pengeluaran',
+                                  value: expenseDisplay,
+                                  valueColor: expenseColor,
+                                ),
+                                _buildSummaryColumn(
+                                  label: 'Selisih',
+                                  value: Formatters.rupiah(state.selisih),
+                                  valueColor: Colors.white,
+                                ),
+                              ],
+                            ),
                           ),
-                          _buildSummaryColumn(
-                            label: 'Selisih',
-                            value: Formatters.rupiah(state.selisih),
-                            valueColor: Colors.white,
-                          ),
+                          const SizedBox(height: 20),
+                          if (state.records.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 28),
+                              child: Text(
+                                'Belum ada catatan pemasukan atau pengeluaran hari ini.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: subText,
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            )
+                          else
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: state.records.length,
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 16),
+                              itemBuilder: (context, index) {
+                                return _buildTransactionRow(
+                                  record: state.records[index],
+                                  iconBoxBg: iconBoxBg,
+                                  iconColor: iconColor,
+                                  titleColor: primaryText,
+                                  subColor: subText,
+                                );
+                              },
+                            ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    if (state.records.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 28),
-                        child: Text(
-                          'Belum ada catatan pemasukan atau pengeluaran hari ini.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: subText,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      )
-                    else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: state.records.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 16),
-                        itemBuilder: (context, index) {
-                          return _buildTransactionRow(
-                            record: state.records[index],
-                            iconBoxBg: iconBoxBg,
-                            iconColor: iconColor,
-                            titleColor: primaryText,
-                            subColor: subText,
-                          );
-                        },
-                      ),
                   ],
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
