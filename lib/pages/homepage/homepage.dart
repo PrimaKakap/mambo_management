@@ -197,14 +197,17 @@ class _HomepageState extends State<Homepage> {
                   if (_isSettingsOpen)
                     Positioned.fill(
                       child: GestureDetector(
+                        // Tap di luar kartu membatalkan perubahan
                         onTap: () => _setSettingsOpen(false),
                         child: Container(
                           color: Colors.black.withValues(alpha: 0.42),
                           padding: EdgeInsets.fromLTRB(
                             16,
-                            topPadding + 106,
+                            topPadding + 86,
                             16,
-                            12,
+                            MediaQuery.viewInsetsOf(context).bottom +
+                                MediaQuery.paddingOf(context).bottom +
+                                16,
                           ),
                           alignment: Alignment.topCenter,
                           child: GestureDetector(
@@ -214,15 +217,33 @@ class _HomepageState extends State<Homepage> {
                               hasSetInitialBalance: state.hasSetInitialBalance,
                               sfxVolume: audioProvider.sfxVolume,
                               bgmVolume: audioProvider.bgmVolume,
-                              onSaveInitialBalance: (val) => context
-                                  .read<HomepageBloc>()
-                                  .add(UpdateInitialBalance(val)),
-                              onChangedSfxVolume: (val) => context
-                                  .read<AudioProvider>()
-                                  .setSfxVolume(val),
-                              onChangedBgmVolume: (val) => context
-                                  .read<AudioProvider>()
-                                  .setBgmVolume(val),
+                              isDarkMode: Theme.of(context).brightness ==
+                                  Brightness.dark,
+                              onSave: ({
+                                required initialBalance,
+                                required sfxVolume,
+                                required bgmVolume,
+                                required isDarkMode,
+                              }) {
+                                if (initialBalance != null) {
+                                  context.read<HomepageBloc>().add(
+                                        UpdateInitialBalance(initialBalance),
+                                      );
+                                }
+
+                                final audio = context.read<AudioProvider>();
+                                audio.setSfxVolume(sfxVolume);
+                                audio.setBgmVolume(bgmVolume);
+
+                                final currentIsDark =
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark;
+                                if (currentIsDark != isDarkMode) {
+                                  context.read<ThemeProvider>().toggleTheme();
+                                }
+
+                                _setSettingsOpen(false);
+                              },
                               onClose: () => _setSettingsOpen(false),
                             ),
                           ),

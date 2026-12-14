@@ -58,4 +58,24 @@ class TransactionDao {
     }
     return net;
   }
+  /// Mengambil daftar transaksi dalam rentang tanggal [start] s/d [end] (terbaru di atas)
+  Future<List<TransactionRecord>> getByDateRange(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final db = await _dbHelper.database;
+    final startStr =
+        '${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}T00:00:00.000000';
+    final endStr =
+        '${end.year.toString().padLeft(4, '0')}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')}T23:59:59.999999';
+
+    final maps = await db.query(
+      'transactions',
+      where: 'created_at >= ? AND created_at <= ?',
+      whereArgs: [startStr, endStr],
+      orderBy: 'created_at DESC, id DESC',
+    );
+
+    return maps.map((e) => TransactionRecord.fromMap(e)).toList();
+  }
 }
