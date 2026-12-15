@@ -1,4 +1,4 @@
-//lib/pages/homepage.dart
+// lib/pages/homepage/homepage.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../core/widgets/errors/initial_balance_warning_dialog.dart';
@@ -8,6 +8,7 @@ import '../../core/widgets/cards/summary_card.dart';
 import '../../core/widgets/character/mambo_stage.dart';
 import '../../core/widgets/settings/settings_card.dart';
 import '../../core/widgets/sheets/transaction_type_sheet.dart';
+import '../../data/database/database_helper.dart';
 import '../../data/models/transaction_category.dart';
 import '../../providers/audio_provider.dart';
 import '../../providers/theme_provider.dart';
@@ -91,9 +92,11 @@ class _HomepageState extends State<Homepage> {
     final screenHeight = screenSize.height;
     final screenWidth = screenSize.width;
     final topPadding = (screenHeight * 0.018).clamp(12.0, 20.0);
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final audioProvider = context.watch<AudioProvider>();
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: GestureDetector(
         behavior: HitTestBehavior.translucent,
         onVerticalDragStart: (details) {
@@ -191,7 +194,7 @@ class _HomepageState extends State<Homepage> {
                     ),
                   ),
 
-                  // Overlay Card Pengaturan
+                  // Overlay Card Pengaturan (Ukuran Card Tetap & Scrollable di Dalam)
                   if (_isSettingsOpen)
                     Positioned.fill(
                       child: GestureDetector(
@@ -203,9 +206,8 @@ class _HomepageState extends State<Homepage> {
                             16,
                             topPadding + 86,
                             16,
-                            12,
+                            bottomInset > 0 ? bottomInset + 8 : 12,
                           ),
-                          alignment: Alignment.topCenter,
                           child: GestureDetector(
                             onTap: () {},
                             child: SettingsCard(
@@ -213,32 +215,53 @@ class _HomepageState extends State<Homepage> {
                               hasSetInitialBalance: state.hasSetInitialBalance,
                               sfxVolume: audioProvider.sfxVolume,
                               bgmVolume: audioProvider.bgmVolume,
+                              useCustomBgm: audioProvider.useCustomBgm,
+                              customBgmName: audioProvider.customBgmName,
+                              hasSavedCustomBgm: audioProvider.hasCustomBgm,
                               isDarkMode: Theme.of(context).brightness ==
                                   Brightness.dark,
                               onSave: ({
                                 required initialBalance,
                                 required sfxVolume,
                                 required bgmVolume,
+                                required useCustomBgm,
+                                stagedNewFilePath,
+                                stagedNewFileName,
                                 required isDarkMode,
-                              }) {
-                                if (initialBalance != null) {
-                                  context.read<HomepageBloc>().add(
-                                        UpdateInitialBalance(initialBalance),
-                                      );
-                                }
-
+                                required shouldResetAllData,
+                              }) async {
+                                final homepageBloc =
+                                    context.read<HomepageBloc>();
                                 final audio = context.read<AudioProvider>();
-                                audio.setSfxVolume(sfxVolume);
-                                audio.setBgmVolume(bgmVolume);
+                                final theme = context.read<ThemeProvider>();
 
-                                final currentIsDark =
-                                    Theme.of(context).brightness ==
-                                        Brightness.dark;
-                                if (currentIsDark != isDarkMode) {
-                                  context.read<ThemeProvider>().toggleTheme();
+                                if (shouldResetAllData) {
+                                  // Reset seluruh data pencatatan & kembalikan pengaturan ke default
+                                  await DatabaseHelper.instance.resetAllData();
+                                  await audio.resetToDefaultAudio();
+                                  await theme.setDarkMode(false);
+                                  homepageBloc.add(LoadHomepageData());
+                                } else {
+                                  if (initialBalance != null) {
+                                    homepageBloc.add(
+                                      UpdateInitialBalance(initialBalance),
+                                    );
+                                  }
+
+                                  await audio.saveAudioSettings(
+                                    sfxVolume: sfxVolume,
+                                    bgmVolume: bgmVolume,
+                                    useCustomBgm: useCustomBgm,
+                                    stagedNewFilePath: stagedNewFilePath,
+                                    stagedNewFileName: stagedNewFileName,
+                                  );
+
+                                  await theme.setDarkMode(isDarkMode);
                                 }
 
-                                _setSettingsOpen(false);
+                                if (mounted) {
+                                  _setSettingsOpen(false);
+                                }
                               },
                               onClose: () => _setSettingsOpen(false),
                             ),
