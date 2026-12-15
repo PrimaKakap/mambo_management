@@ -1,4 +1,4 @@
-//lib/pages/rekap/bloc/rekap_bloc.dart
+// lib/pages/rekap/bloc/rekap_bloc.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../data/database/transaction_dao.dart';
@@ -50,7 +50,6 @@ class RekapBloc extends Bloc<RekapEvent, RekapState> {
     DateTime currentEnd,
   ) {
     final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
 
     switch (period) {
       case RekapPeriod.sekarang:
