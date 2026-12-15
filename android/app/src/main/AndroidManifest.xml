@@ -3,9 +3,9 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
 
     <application
-        android:label="mambo_manajemen"
-        android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+    android:label="Mambo Manajemen"
+    android:name="${applicationName}"
+    android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
             android:exported="true"
