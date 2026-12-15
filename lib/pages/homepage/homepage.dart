@@ -184,8 +184,6 @@ class _HomepageState extends State<Homepage> {
                                 context.read<AudioProvider>().toggleSfxMute(),
                             onToggleAudio: () =>
                                 context.read<AudioProvider>().toggleBgm(),
-                            onToggleTheme: () =>
-                                context.read<ThemeProvider>().toggleTheme(),
                             onOpenSettings: () => _setSettingsOpen(true),
                           ),
                         ),

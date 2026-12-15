@@ -9,7 +9,6 @@ class MamboStage extends StatelessWidget {
   final String characterAsset;
   final bool isAudioPlaying;
   final bool isSfxMuted;
-  final VoidCallback onToggleTheme;
   final VoidCallback onToggleAudio;
   final VoidCallback onToggleSfxMute;
   final VoidCallback onOpenSettings;
@@ -19,7 +18,6 @@ class MamboStage extends StatelessWidget {
     required this.characterAsset,
     required this.isAudioPlaying,
     required this.isSfxMuted,
-    required this.onToggleTheme,
     required this.onToggleAudio,
     required this.onToggleSfxMute,
     required this.onOpenSettings,
@@ -54,7 +52,7 @@ class MamboStage extends StatelessWidget {
           final archH = (availableStageH * 0.64).clamp(170.0, 255.0);
           final mamboSize = (availableStageH * 0.72).clamp(190.0, 275.0);
           final speakerSize = (stageW * 0.27).clamp(88.0, 118.0);
-          final btnSize = (stageW * 0.135).clamp(46.0, 56.0);
+          final btnSize = (stageW * 0.125).clamp(42.0, 50.0);
 
           return Stack(
             alignment: Alignment.bottomCenter,
@@ -75,7 +73,7 @@ class MamboStage extends StatelessWidget {
                 ),
               ),
 
-              // 2. Strip Dasar Cokelat Tua (menyambung mulus ke navbar di bawahnya)
+              // 2. Strip Dasar Cokelat Tua
               Positioned(
                 left: 0,
                 right: 0,
@@ -122,11 +120,12 @@ class MamboStage extends StatelessWidget {
                 ),
               ),
 
-              // 6. Empat Tombol Kontrol di Sisi Kiri (SFX, BGM, Tema, Pengaturan)
+              // 6. Tiga Tombol Kontrol di Sisi Kiri (SFX, BGM, Pengaturan)
               Positioned(
                 left: 16,
                 bottom: bottomBarH + (visualTableH * 0.62),
                 child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     _CircleControlButton(
                       icon: isSfxMuted ? Icons.volume_off : Icons.volume_up,
@@ -135,7 +134,7 @@ class MamboStage extends StatelessWidget {
                       iconColor: circleBtnIcon,
                       onTap: onToggleSfxMute,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     _CircleControlButton(
                       icon: isAudioPlaying ? Icons.music_note : Icons.music_off,
                       size: btnSize,
@@ -143,15 +142,7 @@ class MamboStage extends StatelessWidget {
                       iconColor: circleBtnIcon,
                       onTap: onToggleAudio,
                     ),
-                    const SizedBox(height: 8),
-                    _CircleControlButton(
-                      icon: isDark ? Icons.dark_mode : Icons.wb_sunny,
-                      size: btnSize,
-                      bgColor: circleBtnBg,
-                      iconColor: circleBtnIcon,
-                      onTap: onToggleTheme,
-                    ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 10),
                     _CircleControlButton(
                       icon: Icons.settings,
                       size: btnSize,
