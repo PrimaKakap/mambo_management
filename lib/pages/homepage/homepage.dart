@@ -205,9 +205,7 @@ class _HomepageState extends State<Homepage> {
                             16,
                             topPadding + 86,
                             16,
-                            MediaQuery.viewInsetsOf(context).bottom +
-                                MediaQuery.paddingOf(context).bottom +
-                                16,
+                            12,
                           ),
                           alignment: Alignment.topCenter,
                           child: GestureDetector(
