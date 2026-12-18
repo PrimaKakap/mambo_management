@@ -86,12 +86,65 @@ class _HomepageState extends State<Homepage> {
     );
   }
 
+  Widget _buildMainCards(
+    BuildContext context,
+    HomepageState state,
+    AudioProvider audioProvider,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        HeaderCard(
+          songTitle: audioProvider.trackTitle,
+          isPlaying: audioProvider.isPlaying,
+        ),
+        const SizedBox(height: 12),
+        SummaryCard(
+          selectedDate: state.selectedDate,
+          pemasukan: state.pemasukan,
+          uangTersisa: state.uangTersisa,
+          pengeluaran: state.pengeluaran,
+          onPrevDate: () => context
+              .read<HomepageBloc>()
+              .add(const ChangeSelectedDate(-1)),
+          onNextDate: () => context
+              .read<HomepageBloc>()
+              .add(const ChangeSelectedDate(1)),
+          onTapRekap: widget.onNavigateToRekap,
+          onTapDetail: widget.onNavigateToDetail,
+        ),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: PrimaryActionButton(
+                label: 'Catat pemasukan',
+                onTap: () => _openCategorySheet(TransactionType.income),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: PrimaryActionButton(
+                label: 'Catat pengeluaran',
+                onTap: () => _openCategorySheet(TransactionType.expense),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenSize = MediaQuery.sizeOf(context);
     final screenHeight = screenSize.height;
     final screenWidth = screenSize.width;
-    final topPadding = (screenHeight * 0.018).clamp(12.0, 20.0);
+    final isLandscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final topPadding = isLandscape
+        ? 8.0
+        : (screenHeight * 0.018).clamp(12.0, 20.0);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final audioProvider = context.watch<AudioProvider>();
 
@@ -127,71 +180,74 @@ class _HomepageState extends State<Homepage> {
                   // Layer Utama Homepage (dinonaktifkan saat Pengaturan terbuka)
                   IgnorePointer(
                     ignoring: _isSettingsOpen,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.fromLTRB(16, topPadding, 16, 0),
-                          child: Column(
+                    child: isLandscape
+                        ? Row(
                             children: [
-                              HeaderCard(
-                                songTitle: audioProvider.trackTitle,
-                                isPlaying: audioProvider.isPlaying,
-                              ),
-                              const SizedBox(height: 12),
-                              SummaryCard(
-                                selectedDate: state.selectedDate,
-                                pemasukan: state.pemasukan,
-                                uangTersisa: state.uangTersisa,
-                                pengeluaran: state.pengeluaran,
-                                onPrevDate: () => context
-                                    .read<HomepageBloc>()
-                                    .add(const ChangeSelectedDate(-1)),
-                                onNextDate: () => context
-                                    .read<HomepageBloc>()
-                                    .add(const ChangeSelectedDate(1)),
-                                onTapRekap: widget.onNavigateToRekap,
-                                onTapDetail: widget.onNavigateToDetail,
-                              ),
-                              const SizedBox(height: 14),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: PrimaryActionButton(
-                                      label: 'Catat pemasukan',
-                                      onTap: () => _openCategorySheet(
-                                        TransactionType.income,
-                                      ),
-                                    ),
+                              // Kiri: Kartu & Tombol (scrollable agar bebas overflow)
+                              Expanded(
+                                flex: 5,
+                                child: SingleChildScrollView(
+                                  padding: EdgeInsets.fromLTRB(
+                                    16,
+                                    topPadding,
+                                    8,
+                                    12,
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: PrimaryActionButton(
-                                      label: 'Catat pengeluaran',
-                                      onTap: () => _openCategorySheet(
-                                        TransactionType.expense,
-                                      ),
-                                    ),
+                                  child: _buildMainCards(
+                                    context,
+                                    state,
+                                    audioProvider,
                                   ),
-                                ],
+                                ),
+                              ),
+                              // Kanan: Panggung Mambo (3 tombol kontrol)
+                              Expanded(
+                                flex: 5,
+                                child: MamboStage(
+                                  characterAsset: state.characterAsset,
+                                  isAudioPlaying: audioProvider.isPlaying,
+                                  isSfxMuted: audioProvider.isSfxMuted,
+                                  onToggleSfxMute: () => context
+                                      .read<AudioProvider>()
+                                      .toggleSfxMute(),
+                                  onToggleAudio: () =>
+                                      context.read<AudioProvider>().toggleBgm(),
+                                  onOpenSettings: () => _setSettingsOpen(true),
+                                ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  16,
+                                  topPadding,
+                                  16,
+                                  0,
+                                ),
+                                child: _buildMainCards(
+                                  context,
+                                  state,
+                                  audioProvider,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Expanded(
+                                child: MamboStage(
+                                  characterAsset: state.characterAsset,
+                                  isAudioPlaying: audioProvider.isPlaying,
+                                  isSfxMuted: audioProvider.isSfxMuted,
+                                  onToggleSfxMute: () => context
+                                      .read<AudioProvider>()
+                                      .toggleSfxMute(),
+                                  onToggleAudio: () =>
+                                      context.read<AudioProvider>().toggleBgm(),
+                                  onOpenSettings: () => _setSettingsOpen(true),
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Expanded(
-                          child: MamboStage(
-                            characterAsset: state.characterAsset,
-                            isAudioPlaying: audioProvider.isPlaying,
-                            isSfxMuted: audioProvider.isSfxMuted,
-                            onToggleSfxMute: () =>
-                                context.read<AudioProvider>().toggleSfxMute(),
-                            onToggleAudio: () =>
-                                context.read<AudioProvider>().toggleBgm(),
-                            onOpenSettings: () => _setSettingsOpen(true),
-                          ),
-                        ),
-                      ],
-                    ),
                   ),
 
                   // Overlay Card Pengaturan (Ukuran Card Tetap & Scrollable di Dalam)
@@ -203,9 +259,9 @@ class _HomepageState extends State<Homepage> {
                         child: Container(
                           color: Colors.black.withValues(alpha: 0.42),
                           padding: EdgeInsets.fromLTRB(
-                            16,
-                            topPadding + 86,
-                            16,
+                            isLandscape ? 48 : 16,
+                            isLandscape ? 12 : topPadding + 86,
+                            isLandscape ? 48 : 16,
                             bottomInset > 0 ? bottomInset + 8 : 12,
                           ),
                           child: GestureDetector(

@@ -47,16 +47,19 @@ class MamboStage extends StatelessWidget {
           final bottomBarH = (stageH * 0.08).clamp(16.0, 28.0);
           final availableStageH = (stageH - bottomBarH).clamp(180.0, 600.0);
 
-          final visualTableH = stageW * 0.26;
-          final archW = (stageW * 0.78).clamp(240.0, 340.0);
-          final archH = (availableStageH * 0.64).clamp(170.0, 255.0);
-          final mamboSize = (availableStageH * 0.72).clamp(190.0, 275.0);
-          final speakerSize = (stageW * 0.27).clamp(88.0, 118.0);
-          final btnSize = (stageW * 0.125).clamp(42.0, 50.0);
+          final visualTableH =
+              (stageW * 0.26).clamp(55.0, availableStageH * 0.36);
+          final archW = (stageW * 0.78).clamp(180.0, 340.0);
+          final archH = (availableStageH * 0.64).clamp(120.0, 255.0);
+          final mamboSize = (availableStageH * 0.72).clamp(130.0, 275.0);
+          final speakerSize = (stageW * 0.27)
+              .clamp(64.0, (availableStageH * 0.42).clamp(64.0, 118.0));
+          final btnSize = (availableStageH * 0.17)
+              .clamp(36.0, (stageW * 0.125).clamp(36.0, 50.0));
 
           return Stack(
             alignment: Alignment.bottomCenter,
-            clipBehavior: Clip.none,
+            clipBehavior: Clip.hardEdge,
             children: [
               // 1. Lengkungan Backdrop
               Positioned(
